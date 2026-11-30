@@ -397,13 +397,13 @@ footer{margin-top:30px;font-size:12.5px;color:var(--ink3);border-top:1px solid v
 <h1>雪道质量互动地图</h1>
 </div>
 <div class="badges">
-<span class="open-badge"><span class="dot"></span>当前开放：星光大道 · D14 青云大道</span>
+<span class="open-badge"><span class="dot"></span>当前开放：星光大道 · 阳光大道 · D14 青云大道 · 岗梁 · 北美引线 · 山湖居引线</span>
 <span class="sync-badge" id="queueBadge" hidden><span class="dot" style="background:var(--amber)"></span><span id="queueBadgeText"></span></span>
 </div>
 </div>
 
 <div class="home-kpis">
-<button class="home-kpi" id="hkOpen" type="button"><span class="hk-num">2 条</span><span class="hk-lab">开放雪道 · 星光大道 / D14 青云大道</span><span class="hk-go">点开看详情 ›</span></button>
+<button class="home-kpi" id="hkOpen" type="button"><span class="hk-num">6 条</span><span class="hk-lab">开放雪道 · 星光大道 / 阳光大道 / D14 青云大道 / 岗梁 / 北美引线 / 山湖居引线</span><span class="hk-go">点开看详情 ›</span></button>
 <button class="home-kpi" id="hkToday" type="button"><span class="hk-num" id="hkTodayNum">—</span><span class="hk-lab" id="hkTodayLab">今日问题</span><span class="hk-go">点开看详情 ›</span></button>
 </div>
 
@@ -459,6 +459,9 @@ footer{margin-top:30px;font-size:12.5px;color:var(--ink3);border-top:1px solid v
 <option value="xingguang">星光大道</option>
 <option value="qingyun">D14 青云大道</option>
 <option value="yangguang">阳光大道</option>
+<option value="gangliang">岗梁</option>
+<option value="beimei">北美引线</option>
+<option value="shanhuju">山湖居引线</option>
 <option value="yin">青云咖啡厅引线</option>
 </select></div>
 <div class="field"><label for="fSeg">段位</label>
@@ -600,11 +603,21 @@ segs: [
 { id: "mid", name: "中段", note: "常规巡查段"},
 { id: "lower", name: "下段", note: "接近下站"}
 ]},
+gangliang: { name: "岗梁", level: "雪道", green: false,
+segs: [
+{ id: "upper", name: "上段", note: "山上侧"},
+{ id: "mid", name: "中段", note: "常规巡查段"},
+{ id: "lower", name: "下段", note: "接近下站"}
+]},
+beimei: { name: "北美引线", level: "连接道", green: false,
+segs: [ { id: "full", name: "全线", note: "整条引线"}]},
+shanhuju: { name: "山湖居引线", level: "连接道", green: false,
+segs: [ { id: "full", name: "全线", note: "整条引线"}]},
 yin: { name: "青云咖啡厅引线", level: "连接道", green: false,
 segs: [ { id: "full", name: "全线", note: "整条引线"}]}
 };
 var SEG_LABEL = { upper: "上段", mid: "中段", lower: "下段", entry: "入口/索道站台", full: "全线"};
-var TRAIL_NAME2KEY = { "星光大道": "xingguang", "D14 青云大道": "qingyun", "D14青云大道": "qingyun", "青云大道": "qingyun", "阳光大道": "yangguang", "青云咖啡厅引线": "yin"};
+var TRAIL_NAME2KEY = { "星光大道": "xingguang", "D14 青云大道": "qingyun", "D14青云大道": "qingyun", "青云大道": "qingyun", "阳光大道": "yangguang", "岗梁": "gangliang", "北美引线": "beimei", "山湖居引线": "shanhuju", "青云咖啡厅引线": "yin"};
 var SEG_NAME2KEY = { "上段": "upper", "中段": "mid", "下段": "lower", "入口/索道站台": "entry", "入口": "entry", "全线": "full"};
 
 /* ===== 段位自动新建 =====
@@ -706,7 +719,7 @@ var text = String(raw || "").replace(/\s+/g, "");
 var out = { trail: "", trailName: "", trailNew: false, seg: "", segName: "", segNew: false,
 type: "其他", level: "Ⅲ级", needGroom: false, team: "巡逻队", action: "", actionFromText: false, segDefaulted: false};
 /* --- 雪道：先认已有（包括之前自动新建的），再认新名字 --- */
-var aliases = [["星光", "xingguang"], ["青云", "qingyun"], ["D14", "qingyun"], ["d14", "qingyun"], ["阳光", "yangguang"], ["咖啡厅引线", "yin"], ["引线", "yin"]];
+var aliases = [["星光", "xingguang"], ["青云", "qingyun"], ["D14", "qingyun"], ["d14", "qingyun"], ["阳光", "yangguang"], ["岗梁", "gangliang"], ["北美引线", "beimei"], ["北美", "beimei"], ["山湖居引线", "shanhuju"], ["山湖居", "shanhuju"], ["咖啡厅引线", "yin"], ["引线", "yin"]];
 var hitKey = "";
 Object.keys(TRAILS).forEach(function (k) {
 if (hitKey) return;
@@ -826,7 +839,7 @@ var SEED = [
 var SUPABASE_URL = "https://fwyllyrufkioshfbgdbk.supabase.co";
 var SUPABASE_ANON_KEY = "sb_publishable_ZSDpGvpTBUjU_DBaO2xlyQ_6_hKWu8C";
 var SB_TABLE = "trail_issues";
-var DB_TRAIL_NAME = { xingguang: "星光大道", qingyun: "D14青云大道", yangguang: "阳光大道", yin: "青云咖啡厅引线"};
+var DB_TRAIL_NAME = { xingguang: "星光大道", qingyun: "D14青云大道", yangguang: "阳光大道", gangliang: "岗梁", beimei: "北美引线", shanhuju: "山湖居引线", yin: "青云咖啡厅引线"};
 /* ===== 重复记录过滤（2026-11-15 起）=====
    标了重复的记录只从页面显示里过滤，数据库里的数据不动、不删：
    标记方法是记录的 note 里含有一行「重复说明：…此条为重复上报。」。
